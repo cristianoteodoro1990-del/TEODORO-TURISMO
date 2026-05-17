@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teodoro Turismo - Compra de Passagens</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2b6cb0;
+            --accent: #dd6b20;
+            --success: #38a169;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .app-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .app-header p {
+            font-size: 13px;
+            color: #90cdf4;
+            margin-top: 4px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .trip-card {
+            background: linear-gradient(135deg, #f8fafc, #edf2f7);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .trip-route {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .trip-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .detail-item span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .detail-item strong {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-light);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .bus-selector {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            font-size: 14px;
+            color: var(--text);
+            background-color: white;
+            margin-bottom: 20px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .floor-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            background: #edf2f7;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .seat-map-container {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            background: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        .bus-front {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            justify-items: center;
+        }
+
+        .seat-grid button:nth-child(4n-2) {
+            margin-right: 20px;
+        }
+
+        .seat {
+            width: 40px;
+            height: 40px;
+            background-color: #e2e8f0;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .seat:hover {
+            border-color: var(--primary-light);
+        }
+
+        .seat.selected {
+            background-color: var(--success);
+            color: white;
+            border-color: #276749;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .checkout-box {
+            border-top: 2px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .summary-row.total {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .split-box {
+            background-color: #fffaf0;
+            border: 1px solid #feebc8;
+            border-left: 4px solid var(--accent);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .split-title {
+            font-weight: bold;
+            color: #c05621;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-pay {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(221, 107, 32, 0.3);
+        }
+
+        .btn-pay:disabled {
+            background-color: #cbd5e0;
+            color: #718096;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .payment-screen {
+            display: none;
+        }
+
+        .payment-option {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pix-area {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .pix-key {
+            font-family: monospace;
+            background: white;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px dashed #cbd5e0;
+            display: block;
+            margin: 8px 0;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .btn-back {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-header">
+        <h1>Teodoro Turismo</h1>
+        <p>Aplicativo Oficial de Passagens</p>
+    </div>
+
+    <!-- TELA 1: SELEÇÃO DE POLTRONAS -->
+    <div class="content" id="screen-selection">
+        <div class="trip-card">
+            <div class="trip-route">
+                <span>Varginha (MG)</span>
+                <span>→</span>
+                <span>Aparecida (SP)</span>
+            </div>
+            <div class="trip-details">
+                <div class="detail-item">
+                    <span>Data Viagem</span>
+                    <strong>18/12/2026</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Saída</span>
+                    <strong>21:00h</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Preço / Un.</span>
+                    <strong style="color: var(--success);">R$ 125,00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">1. Escolha a Frota</div>
+        <select class="bus-selector" id="bus-type" onchange="alterarTipoOnibus()">
+            <option value="LD_44">Marcopolo Scania LD — 44 Lugares</option>
+            <option value="LD_46">Marcopolo Mercedes LD — 46 Lugares com wi-fi</option>
+            <option value="DD_56" selected>Double Decker DD — 56 Lugares</option>
+            <option value="DD_56_WIFI">Double Decker — 56 Lugares com wi-fi</option>
+        </select>
+
+        <div class="section-title">2. Selecione suas Poltronas</div>
+        
+        <div class="floor-tabs" id="dd-tabs">
+            <button type="button" class="tab-btn active" id="tab-floor2" onclick="mudarAndar(2)">2º Andar (Poltronas 01-44)</button>
+            <button type="button" class="tab-btn" id="tab-floor1" onclick="mudarAndar(1)">1º Andar (Poltronas 45-56)</button>
+        </div>
+
+        <div class="seat-map-container">
+            <div class="bus-front">Frente do Ônibus / Cabine Baixa</div>
+            <div class="seat-grid" id="seat-grid-container"></div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: #e2e8f0; border: 1px solid #cbd5e0;"></div>
+                <span>Disponível</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: var(--success);"></div>
+                <span>Selecionada</span>
+            </div>
+        </div>
+
+        <div class="checkout-box">
+            <div class="summary-row">
+                <span>Poltronas Selecionadas:</span>
+                <span id="txt-selected-seats" style="font-weight: 600;">Nenhuma</span>
+            </div>
+            <div class="summary-row total">
+                <span>Valor Bruto Total:</span>
+                <span id="txt-total-value">R$ 0,00</span>
+            </div>
+            
+            <!-- EXIBIÇÃO CLARA E FRACIONADA DOS VALORES (50/50) -->
+            <div class="split-box">
+                <div class="split-title">Forma de Pagamento Facilitada</div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>• 50% No ato da compra (Sinal):</span>
+                    <strong id="txt-value-now" style="color:var(--success);">R$ 0,00</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>• 50% Restante (Prazo até 27/11):</span>
+                    <strong id="txt-value-later" style="color:var(--text);">R$ 0,00</strong>
+                </div>
+            </div>
+
+            <button type="button" class="btn-pay" id="btn-proceed" disabled onclick="irParaPagamento()">
+                Prosseguir para Pagamento
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA 2: CHECKOUT E PAGAMENTO -->
+    <div class="content payment-screen" id="screen-payment">
+        <button type="button" class="btn-back" onclick="voltarParaSelecao()">← Escolher mais poltronas</button>
+        
+        <div class="section-title">Resumo do Pedido</div>
+        <div class="trip-card" style="margin-bottom: 15px;">
+            <div class="summary-row">
+                <span>Passagens:</span>
+                <strong id="pay-summary-seats">-</strong>
+            </div>
+            <div class="summary-row">
+                <span>Valor Total:</span>
+                <strong id="pay-summary-total">R$ 0,00</strong>
+            </div>
+        </div>
+
+        <div class="section-title">Opção Selecionada</div>
+        
+        <div class="payment-option">
+            <input type="radio" checked disabled>
+            <div>
+                <strong>Pix Fracionado (50% agora + 50% em 27/11)</strong><br>
+                <span style="font-size:12px; color: var(--text-muted);" id="lbl-pix-parc-details">
+                    Sinal agora + quitação programada.
+                </span>
+            </div>
+        </div>
+
+        <div class="pix-area" id="pix-payment-box">
+            <strong style="color: var(--primary); font-size: 14px; display: block; margin-bottom: 5px;">
+                PAGAR AGORA (SINAL DE 50%)
+            </strong>
+            <span class="pix-key" id="txt-pix-dynamic-value" style="color: var(--success); font-size: 16px;">R$ 0,00</span>
+            <p style="margin: 8px 0; font-size: 11px; color: var(--text-muted);">
+                Escaneie ou clique 2x na chave PIX abaixo para copiar e garantir sua reserva:
+            </p>
+            <span class="pix-key" style="font-size:12px; background:#fff; border-style:solid; color: var(--primary-light); user-select:all;">
+                cristianoteodoro1990@gmail.com
+            </span>
+        </div>
+
+        <button type="button" class="btn-pay" style="margin-top: 20px; background-color: var(--success); box-shadow: none;" onclick="finalizarSimulacao()">
+            Confirmar Envio do Sinal
+        </button>
+    </div>
+</div>
+
+<script>
+    const PRECO_ASSENTO = 125.00;
+    let poltronasSelecionadas = [];
+    let andarAtualDoubleDecker = 2;
+
+    function gerarMapaPoltronas() {
+        const tipoOnibus = document.getElementById("bus-type").value;
+        const container = document.getElementById("seat-grid-container");
+        const abasDD = document.getElementById("dd-tabs");
+        container.innerHTML = "";
+
+        let inicio = 1;
+        let fim = 44;
+
+        // Gerenciamento dinâmico baseado nos 4 tipos de frota
+        if (tipoOnibus === "LD_44") {
+            abasDD.style.display = "none";
+            fim = 44;
+        } else if (tipoOnibus === "LD_46") {
+            abasDD.style.display = "none";
+            fim = 46; // Acrescentado para o modelo de 46 lugares
+        } else if (tipoOnibus === "DD_56" || tipoOnibus === "DD_56_WIFI") {
+            abasDD.style.display = "flex";
+            if (andarAtualDoubleDecker === 2) {
+                inicio = 1;
+                fim = 44;
+            } else {
+                inicio = 45;
+                fim = 56;
+            }
+        }
+
+        for (let i = inicio; i <= fim; i++) {
+            const numeroFormatado = i < 10 ? "0" + i : "" + i;
+            const seat = document.createElement("button");
+            seat.type = "button";
+            seat.className = "seat";
+            if (poltronasSelecionadas.includes(numeroFormatado)) {
+                seat.className = "seat selected";
+            }
+            seat.innerText = numeroFormatado;
+            seat.onclick = () => alternarPoltrona(numeroFormatado);
+            container.appendChild(seat);
+        }
+    }
+
+    function alternarPoltrona(numero) {
+        const index = poltronasSelecionadas.indexOf(numero);
+        if (index > -1) {
+            poltronasSelecionadas.splice(index, 1);
+        } else {
+            poltronasSelecionadas.push(numero);
+        }
+        poltronasSelecionadas.sort((a, b) => a - b);
+        
+        atualizarInterface();
+        gerarMapaPoltronas();
+    }
+
+    function alterarTipoOnibus() {
+        poltronasSelecionadas = [];
+        andarAtualDoubleDecker = 2;
+        document.getElementById("tab-floor2").className = "tab-btn active";
+        document.getElementById("tab-floor1").className = "tab-btn";
+        atualizarInterface();
+        gerarMapaPoltronas();
+    }
+
+    function mudarAndar(andar) {
+        andarAtualDoubleDecker = andar;
+        document.getElementById("tab-floor2").className = andar === 2 ? "tab-btn active" : "tab-btn";
+        document.getElementById("tab-floor1").className = andar === 1 ? "tab-btn active" : "tab-btn";
+        gerarMapaPoltronas();
+    }
+
+    function formatarDinheiro(valor) {
+        return "R$ " + valor.toFixed(2).replace('.', ',');
+    }
+
+    function atualizarInterface() {
+        const qtd = poltronasSelecionadas.length;
+        const total = qtd * PRECO_ASSENTO;
+        const metade = total * 0.50;
+
+        document.getElementById("txt-selected-seats").innerText = qtd > 0 ? poltronasSelecionadas.join(", ") : "Nenhuma";
+        document.getElementById("txt-total-value").innerText = formatarDinheiro(total);
+        
+        document.getElementById("txt-value-now").innerText = formatarDinheiro(metade);
+        document.getElementById("txt-value-later").innerText = formatarDinheiro(metade);
+
+        document.getElementById("btn-proceed").disabled = qtd === 0;
+    }
+
+    function irParaPagamento() {
+        const qtd = poltronasSelecionadas.length;
+        const total = qtd * PRECO_ASSENTO;
+        const sinal = total * 0.50;
+
+        document.getElementById("screen-selection").style.display = "none";
+        document.getElementById("screen-payment").style.display = "block";
+
+        document.getElementById("pay-summary-seats").innerText = poltronasSelecionadas.join(", ");
+        document.getElementById("pay-summary-total").innerText = formatarDinheiro(total);
+        
+        document.getElementById("lbl-pix-parc-details").innerText = `Pague ${formatarDinheiro(sinal)} agora e o saldo de ${formatarDinheiro(sinal)} até o dia 27/11/2026.`;
+        document.getElementById("txt-pix-dynamic-value").innerText = formatarDinheiro(sinal);
+    }
+
+    function voltarParaSelecao() {
+        document.getElementById("screen-payment").style.display = "none";
+        document.getElementById("screen-selection").style.display = "block";
+    }
+
+    function finalizarSimulacao() {
+        alert("Sucesso! Reserva pré-confirmada. O pagamento de 50% do sinal foi registrado no banco de dados. Enviaremos o lembrete para a quitação final no dia 27/11/2026.");
+        poltronasSelecionadas = [];
+        atualizarInterface();
+        voltarParaSelecao();
+        gerarMapaPoltronas();
+    }
+
+    gerarMapaPoltronas();
+</script>
+</body>
+</html>
